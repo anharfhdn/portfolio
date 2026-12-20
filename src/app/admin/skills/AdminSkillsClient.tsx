@@ -2,7 +2,6 @@
 
 import React from "react";
 import { useState, useEffect, useMemo } from "react";
-import { useAccount } from "wagmi";
 import Link from "next/link";
 import {
   Home,
@@ -70,12 +69,7 @@ const emptyForm = {
 
 type ItemRow = { name: string; icon: string };
 
-export default function AdminSkillsClient({
-  adminAddresses,
-}: {
-  adminAddresses: string[];
-}) {
-  const { address, isConnected } = useAccount();
+export default function AdminSkillsClient() {
   const [skills, setSkills] = useState<Skill[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingSkill, setEditingSkill] = useState<Skill | null>(null);
@@ -110,25 +104,16 @@ export default function AdminSkillsClient({
       .regex(/^[a-z0-9-]+$/, "Slug must be lowercase letters, numbers, hyphens"),
   });
 
-  const isAdmin =
-    isConnected && address
-      ? adminAddresses.some(
-          (a) => a.toLowerCase() === address.toLowerCase(),
-        )
-      : false;
-
   useEffect(() => {
-    if (isAdmin) {
-      (async () => {
-        try {
-          setSkills((await getAllSkillsAdmin()) as any[]);
-        } catch (e) {
-          setSkills([]);
-          console.warn("Failed to load skills from Supabase", e);
-        }
-      })();
-    }
-  }, [isAdmin]);
+    (async () => {
+      try {
+        setSkills((await getAllSkillsAdmin()) as any[]);
+      } catch (e) {
+        setSkills([]);
+        console.warn("Failed to load skills from Supabase", e);
+      }
+    })();
+  }, []);
 
   const loadSkills = async () => {
     setSkills((await getAllSkillsAdmin()) as any[]);
@@ -272,56 +257,6 @@ export default function AdminSkillsClient({
     }
   };
 
-  if (!isConnected || !address) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <Navbar />
-        <main className="flex-grow flex items-center justify-center pt-32 pb-24">
-          <Card className="w-full max-w-md p-8">
-            <div className="text-center space-y-6">
-              <h1 className="text-2xl font-bold">Skill Management</h1>
-              <p className="text-muted-foreground">
-                Please connect your wallet to access skill management.
-              </p>
-              <Link href="/admin">
-                <Button variant="outline" className="w-full">
-                  <Home size={18} className="mr-2" />
-                  Back to Admin
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <Navbar />
-        <main className="flex-grow flex items-center justify-center pt-32 pb-24">
-          <Card className="w-full max-w-md p-8">
-            <div className="text-center space-y-6">
-              <h1 className="text-2xl font-bold">Access Denied</h1>
-              <p className="text-muted-foreground">
-                Your wallet address is not authorized.
-              </p>
-              <Link href="/admin">
-                <Button variant="outline" className="w-full">
-                  <Home size={18} className="mr-2" />
-                  Back to Admin
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
   if (isCreating || isEditing) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
@@ -380,7 +315,7 @@ export default function AdminSkillsClient({
                     {itemRows.map((row, i) => (
                       <div key={i} className="flex gap-2">
                         <Input
-                          placeholder="Solidity, Go, Rust..."
+                          placeholder="TypeScript, Go, Rust..."
                           value={row.name}
                           onChange={(e) =>
                             setItemRows((prev) =>
@@ -474,16 +409,16 @@ export default function AdminSkillsClient({
               Skill Management
             </h1>
             <div className="flex gap-2">
-              <Button onClick={handleCreate} size="sm">
-                <Plus size={18} className="mr-2" />
-                New Skill
-              </Button>
               <Link href="/admin">
                 <Button variant="outline" size="sm">
                   <Home size={18} className="mr-2" />
                   Admin Home
                 </Button>
               </Link>
+              <Button onClick={handleCreate} size="sm">
+                <Plus size={18} className="mr-2" />
+                New Skill
+              </Button>
             </div>
           </div>
           <p className="text-muted-foreground mb-12">

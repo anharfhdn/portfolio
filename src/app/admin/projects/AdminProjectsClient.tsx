@@ -2,9 +2,8 @@
 
 import React from "react";
 import { useState, useEffect, useMemo } from "react";
-import { useAccount } from "wagmi";
-import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
+import Link from "next/link";
 import {
   Home,
   Plus,
@@ -88,12 +87,7 @@ const emptyForm = {
 
 type TagRow = { name: string; icon: string };
 
-export default function AdminProjectsClient({
-  adminAddresses,
-}: {
-  adminAddresses: string[];
-}) {
-  const { address, isConnected } = useAccount();
+export default function AdminProjectsClient() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingProject, setEditingProject] = useState<Project | null>(null);
@@ -157,26 +151,17 @@ export default function AdminProjectsClient({
 
   const STATUS_FILTERS = ["draft", "published", "archived"];
 
-  const isAdmin =
-    isConnected && address
-      ? adminAddresses.some(
-          (adminAddr) => adminAddr.toLowerCase() === address.toLowerCase(),
-        )
-      : false;
-
   useEffect(() => {
-    if (isAdmin) {
-      (async () => {
-        try {
-          const remote = await getAllProjectsAdmin();
-          setProjects(remote as any[]);
-        } catch (e) {
-          setProjects([]);
-          console.warn("Failed to load projects from Supabase", e);
-        }
-      })();
-    }
-  }, [isAdmin]);
+    (async () => {
+      try {
+        const remote = await getAllProjectsAdmin();
+        setProjects(remote as any[]);
+      } catch (e) {
+        setProjects([]);
+        console.warn("Failed to load projects from Supabase", e);
+      }
+    })();
+  }, []);
 
   const loadProjects = async () => {
     const saved = await getAllProjectsAdmin();
@@ -437,57 +422,6 @@ export default function AdminProjectsClient({
     }
   };
 
-  if (!isConnected || !address) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <Navbar />
-        <main className="flex-grow flex items-center justify-center pt-32 pb-24">
-          <Card className="w-full max-w-md p-8">
-            <div className="text-center space-y-6">
-              <h1 className="text-2xl font-bold">Project Management</h1>
-              <p className="text-muted-foreground">
-                Please connect your wallet to access project management.
-              </p>
-              <Link href="/admin">
-                <Button variant="outline" className="w-full">
-                  <Home size={18} className="mr-2" />
-                  Back to Admin
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <Navbar />
-        <main className="flex-grow flex items-center justify-center pt-32 pb-24">
-          <Card className="w-full max-w-md p-8">
-            <div className="text-center space-y-6">
-              <h1 className="text-2xl font-bold">Access Denied</h1>
-              <p className="text-muted-foreground">
-                Your wallet address is not authorized to access project
-                management.
-              </p>
-              <Link href="/admin">
-                <Button variant="outline" className="w-full">
-                  <Home size={18} className="mr-2" />
-                  Back to Admin
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
   if (isCreating || isEditing) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
@@ -587,7 +521,7 @@ export default function AdminProjectsClient({
                       {tagRows.map((row, i) => (
                         <div key={i} className="flex gap-2">
                           <Input
-                            placeholder="Go, Rust, Solidity..."
+                            placeholder="Go, Rust, Python..."
                             value={row.name}
                             onChange={(e) =>
                               setTagRows((prev) =>
@@ -751,6 +685,12 @@ export default function AdminProjectsClient({
                 Project Management
               </h1>
               <div className="flex gap-2">
+                <Link href="/admin">
+                  <Button variant="outline" size="sm">
+                    <Home size={18} className="mr-2" />
+                    Admin Home
+                  </Button>
+                </Link>
                 <Button
                   onClick={handleCreate}
                   size="sm"
@@ -759,12 +699,6 @@ export default function AdminProjectsClient({
                   <Plus size={18} className="mr-2" />
                   New Project
                 </Button>
-                <Link href="/admin">
-                  <Button variant="outline" size="sm">
-                    <Home size={18} className="mr-2" />
-                    Admin Home
-                  </Button>
-                </Link>
               </div>
             </div>
             <p className="text-muted-foreground">

@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { isAdminRequest } from "@/lib/admin";
 
 async function adminClient() {
   const url =
@@ -45,6 +46,7 @@ export async function GET() {
 
 export async function PUT(req: Request) {
   try {
+    if (!isAdminRequest(req)) return jsonError("Unauthorized", 401);
     const body = await req.json();
     const entries = Array.isArray(body?.settings)
       ? body.settings

@@ -1,8 +1,7 @@
 import AdminClient from "./AdminClient";
+import { requireAdminPage } from "@/lib/admin";
 
 export default async function Page() {
-  const rawAdmins = process.env.ADMIN_ADDRESSES || "";
-  const adminArray = rawAdmins.split(",").map((addr) => addr.trim());
-
-  return <AdminClient adminAddresses={adminArray} />;
+  await requireAdminPage("/admin");
+  return <AdminClient />;
 }

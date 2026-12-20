@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { isAdminRequest } from "@/lib/admin";
 
 async function adminClient() {
   const url =
@@ -26,18 +27,12 @@ function jsonError(message: string, status = 500) {
   });
 }
 
-function isAdminRequest(req: Request): boolean {
-  const referer = req.headers.get("referer") || "";
-  const url = new URL(req.url);
-  return referer.includes("/admin") || url.pathname.includes("/api/admin");
-}
 
 export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     const slug = url.searchParams.get("slug");
-    const isAdmin =
-      url.searchParams.get("admin") === "true" || isAdminRequest(req);
+    const isAdmin = isAdminRequest(req);
 
     const supabaseAdmin = await adminClient();
     let query = supabaseAdmin.from("projects").select("*");
@@ -61,6 +56,7 @@ export async function GET(req: Request) {
 
 export async function POST(req: Request) {
   try {
+    if (!isAdminRequest(req)) return jsonError("Unauthorized", 401);
     const body = await req.json();
     let projects = body?.projects ?? body?.project ?? body;
 
@@ -125,6 +121,7 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
+    if (!isAdminRequest(req)) return jsonError("Unauthorized", 401);
     const body = await req.json();
     const { slug, updates, action } = body;
 
@@ -192,6 +189,7 @@ export async function PUT(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
+    if (!isAdminRequest(req)) return jsonError("Unauthorized", 401);
     const url = new URL(req.url);
     const slug = url.searchParams.get("slug");
     const permanent = url.searchParams.get("permanent") === "true";

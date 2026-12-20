@@ -1,8 +1,7 @@
 import AdminSkillsClient from "./AdminSkillsClient";
+import { requireAdminPage } from "@/lib/admin";
 
 export default async function Page() {
-  const rawAdmins = process.env.ADMIN_ADDRESSES || "";
-  const adminArray = rawAdmins.split(",").map((addr) => addr.trim());
-
-  return <AdminSkillsClient adminAddresses={adminArray} />;
+  await requireAdminPage("/admin/skills");
+  return <AdminSkillsClient />;
 }

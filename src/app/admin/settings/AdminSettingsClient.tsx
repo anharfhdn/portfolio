@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useAccount } from "wagmi";
 import Link from "next/link";
 import { Home, Computer } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -47,41 +46,25 @@ const FIELDS: {
   { key: "about_bio", label: "About Bio (HTML, {{years}} = experience)", multiline: true },
 ];
 
-export default function AdminSettingsClient({
-  adminAddresses,
-}: {
-  adminAddresses: string[];
-}) {
-  const { address, isConnected } = useAccount();
+export default function AdminSettingsClient() {
   const [formData, setFormData] = useState<SiteSettings>(DEFAULT_SETTINGS);
   const [categories, setCategories] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
-  const isAdmin =
-    isConnected && address
-      ? adminAddresses.some(
-          (adminAddr) => adminAddr.toLowerCase() === address.toLowerCase(),
-        )
-      : false;
-
   useEffect(() => {
-    if (isAdmin) {
-      (async () => {
-        try {
-          const remote = await getSiteSettings();
-          setFormData(remote);
-          setCategories((remote.blog_categories || []).join(", "));
-        } catch (e) {
-          console.warn("Failed to load settings from Supabase", e);
-        } finally {
-          setIsLoading(false);
-        }
-      })();
-    } else {
-      setIsLoading(false);
-    }
-  }, [isAdmin]);
+    (async () => {
+      try {
+        const remote = await getSiteSettings();
+        setFormData(remote);
+        setCategories((remote.blog_categories || []).join(", "));
+      } catch (e) {
+        console.warn("Failed to load settings from Supabase", e);
+      } finally {
+        setIsLoading(false);
+      }
+    })();
+  }, []);
 
   const handleSave = async () => {
     setIsSaving(true);
@@ -107,56 +90,6 @@ export default function AdminSettingsClient({
       setIsSaving(false);
     }
   };
-
-  if (!isConnected || !address) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <Navbar />
-        <main className="flex-grow flex items-center justify-center pt-32 pb-24">
-          <Card className="w-full max-w-md p-8">
-            <div className="text-center space-y-6">
-              <h1 className="text-2xl font-bold">Site Settings</h1>
-              <p className="text-muted-foreground">
-                Please connect your wallet to access site settings.
-              </p>
-              <Link href="/admin">
-                <Button variant="outline" className="w-full">
-                  <Home size={18} className="mr-2" />
-                  Back to Admin
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <Navbar />
-        <main className="flex-grow flex items-center justify-center pt-32 pb-24">
-          <Card className="w-full max-w-md p-8">
-            <div className="text-center space-y-6">
-              <h1 className="text-2xl font-bold">Access Denied</h1>
-              <p className="text-muted-foreground">
-                Your wallet address is not authorized to access site settings.
-              </p>
-              <Link href="/admin">
-                <Button variant="outline" className="w-full">
-                  <Home size={18} className="mr-2" />
-                  Back to Admin
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background flex flex-col">

@@ -48,17 +48,9 @@ export async function getAllBlogPosts(): Promise<SupabasePost[]> {
 
 export async function getAllBlogPostsAdmin(): Promise<SupabasePost[]> {
   try {
-    const url = `/api/blog?admin=true`;
-
-    const res = await fetch(url, {
+    const res = await fetch("/api/blog", {
       method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Referer:
-          typeof window !== "undefined"
-            ? window.location.origin + "/admin"
-            : "",
-      },
+      headers: { "Content-Type": "application/json" },
     });
 
     if (!res.ok) {

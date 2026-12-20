@@ -2,7 +2,6 @@
 
 import React from "react";
 import { useState, useEffect, useMemo } from "react";
-import { useAccount } from "wagmi";
 import Link from "next/link";
 import { supabase } from "@/lib/supabaseClient";
 import {
@@ -66,12 +65,7 @@ const generateSlug = (text: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/(^-|-$)/g, "");
 
-export default function AdminBlogClient({
-  adminAddresses,
-}: {
-  adminAddresses: string[];
-}) {
-  const { address, isConnected } = useAccount();
+export default function AdminBlogClient() {
   const [posts, setPosts] = useState<BlogPost[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingPost, setEditingPost] = useState<BlogPost | null>(null);
@@ -126,10 +120,6 @@ export default function AdminBlogClient({
 
   const CATEGORIES = [
     "Web Development",
-    "Blockchain",
-    "DeFi",
-    "NFT",
-    "Smart Contracts",
     "Tutorial",
     "News",
     "Opinion",
@@ -141,34 +131,25 @@ export default function AdminBlogClient({
 
   type BlogStatus = "draft" | "published" | "archived";
 
-  const isAdmin =
-    isConnected && address
-      ? adminAddresses.some(
-          (adminAddr) => adminAddr.toLowerCase() === address.toLowerCase(),
-        )
-      : false;
-
   useEffect(() => {
-    if (isAdmin) {
-      (async () => {
-        try {
-          const remote = await getAllBlogPostsAdmin();
-          setPosts(remote as any[]);
-        } catch (e) {
-          setPosts([]);
-          console.warn("Failed to load posts from Supabase", e);
+    (async () => {
+      try {
+        const remote = await getAllBlogPostsAdmin();
+        setPosts(remote as any[]);
+      } catch (e) {
+        setPosts([]);
+        console.warn("Failed to load posts from Supabase", e);
+      }
+      try {
+        const settings = await getSiteSettings();
+        if (settings.blog_categories.length > 0) {
+          setCategoryOptions(settings.blog_categories);
         }
-        try {
-          const settings = await getSiteSettings();
-          if (settings.blog_categories.length > 0) {
-            setCategoryOptions(settings.blog_categories);
-          }
-        } catch (e) {
-          console.warn("Failed to load categories from settings", e);
-        }
-      })();
-    }
-  }, [isAdmin]);
+      } catch (e) {
+        console.warn("Failed to load categories from settings", e);
+      }
+    })();
+  }, []);
 
   const loadPosts = async () => {
     const savedPosts = await getAllBlogPostsAdmin();
@@ -409,56 +390,6 @@ export default function AdminBlogClient({
     }
   };
 
-  if (!isConnected || !address) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <Navbar />
-        <main className="flex-grow flex items-center justify-center pt-32 pb-24">
-          <Card className="w-full max-w-md p-8">
-            <div className="text-center space-y-6">
-              <h1 className="text-2xl font-bold">Blog Management</h1>
-              <p className="text-muted-foreground">
-                Please connect your wallet to access blog management.
-              </p>
-              <Link href="/admin">
-                <Button variant="outline" className="w-full">
-                  <Home size={18} className="mr-2" />
-                  Back to Admin
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <Navbar />
-        <main className="flex-grow flex items-center justify-center pt-32 pb-24">
-          <Card className="w-full max-w-md p-8">
-            <div className="text-center space-y-6">
-              <h1 className="text-2xl font-bold">Access Denied</h1>
-              <p className="text-muted-foreground">
-                Your wallet address is not authorized to access blog management.
-              </p>
-              <Link href="/admin">
-                <Button variant="outline" className="w-full">
-                  <Home size={18} className="mr-2" />
-                  Back to Admin
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
   if (isCreating || isEditing) {
     return (
       <div className="min-h-screen bg-background flex flex-col">
@@ -673,6 +604,12 @@ export default function AdminBlogClient({
                 Blog Management
               </h1>
               <div className="flex gap-2">
+                <Link href="/admin">
+                  <Button variant="outline" size="sm">
+                    <Home size={18} className="mr-2" />
+                    Admin Home
+                  </Button>
+                </Link>
                 <Button
                   onClick={handleCreatePost}
                   size="sm"
@@ -681,12 +618,6 @@ export default function AdminBlogClient({
                   <Plus size={18} className="mr-2" />
                   New Post
                 </Button>
-                <Link href="/admin">
-                  <Button variant="outline" size="sm">
-                    <Home size={18} className="mr-2" />
-                    Admin Home
-                  </Button>
-                </Link>
               </div>
             </div>
             <p className="text-muted-foreground">

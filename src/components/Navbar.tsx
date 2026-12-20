@@ -3,11 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useTheme } from "@/components/theme-provider";
-import { Moon, Sun, Menu, X, Wallet } from "lucide-react";
+import { Moon, Sun, Menu, X } from "lucide-react";
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ConnectButton } from "@rainbow-me/rainbowkit";
-import { Button } from "@/components/ui/button";
 
 export default function Navbar() {
   const { theme, setTheme } = useTheme();
@@ -86,93 +84,6 @@ export default function Navbar() {
               {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
             </button>
 
-            <ConnectButton.Custom>
-              {({
-                account,
-                chain,
-                openAccountModal,
-                openChainModal,
-                openConnectModal,
-                mounted: rbMounted,
-              }) => {
-                const ready = rbMounted;
-                const connected = ready && account && chain;
-
-                return (
-                  <div
-                    {...(!ready && {
-                      "aria-hidden": true,
-                      style: {
-                        opacity: 0,
-                        pointerEvents: "none",
-                        userSelect: "none",
-                      },
-                    })}
-                  >
-                    {(() => {
-                      if (!connected) {
-                        return (
-                          <Button
-                            onClick={openConnectModal}
-                            size="sm"
-                            className="bg-foreground text-background hover:bg-foreground/90 gap-2 font-medium"
-                          >
-                            <Wallet size={16} />
-                            Connect
-                          </Button>
-                        );
-                      }
-                      if (chain.unsupported) {
-                        return (
-                          <Button
-                            onClick={openChainModal}
-                            variant="destructive"
-                            size="sm"
-                            className="rounded-full"
-                          >
-                            Wrong Network
-                          </Button>
-                        );
-                      }
-                      return (
-                        <div className="flex items-center gap-2">
-                          <Button
-                            onClick={openChainModal}
-                            variant="outline"
-                            size="sm"
-                            className="px-2 rounded-full"
-                          >
-                            {chain.hasIcon && (
-                              <div className="w-5 h-5">
-                                {chain.iconUrl && (
-                                  <img
-                                    alt={chain.name ?? "Chain icon"}
-                                    src={chain.iconUrl}
-                                    className="w-5 h-5 rounded-full"
-                                  />
-                                )}
-                              </div>
-                            )}
-                          </Button>
-
-                          <Button
-                            onClick={openAccountModal}
-                            variant="outline"
-                            size="sm"
-                            className="font-mono text-xs rounded-full"
-                          >
-                            <div className="flex items-center gap-2">
-                              <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                              {account.displayName}
-                            </div>
-                          </Button>
-                        </div>
-                      );
-                    })()}
-                  </div>
-                );
-              }}
-            </ConnectButton.Custom>
           </div>
 
           <div className="md:hidden flex items-center gap-4">
@@ -182,12 +93,6 @@ export default function Navbar() {
             >
               {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
             </button>
-
-            <ConnectButton
-              label="Connect"
-              accountStatus="avatar"
-              chainStatus="none"
-            />
 
             <button
               onClick={() => setIsOpen(!isOpen)}

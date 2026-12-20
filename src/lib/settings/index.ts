@@ -25,24 +25,23 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   profile_name: "Anhar Fahrudin",
   meta_title: "Anhar F | Software Engineer | AI Engineer",
   meta_description:
-    "Engineering robust software at the intersection of Industrial Automation & Decentralized Protocols. Building reliable, scalable Web3 systems.",
+    "Software engineer building reliable, scalable systems across full-stack development, industrial automation, and IoT.",
   availability_badge:
-    "🌏 Open to Remote/Onsite • Full-Stack + Blockchain Developer",
+    "🌏 Open to Remote/Onsite • Full-Stack Software Engineer",
   contact_email: "anharfahrudin21@gmail.com",
   contact_intro:
-    "Always looking for challenges in <strong>Industrial IoT architecture</strong> or collaborating on <strong>Web3 protocols</strong>. Based in Indonesia, working worldwide.",
+    "Always looking for challenges in <strong>Industrial IoT architecture</strong> and <strong>full-stack systems</strong>. Based in Indonesia, working worldwide.",
   location_city: "Bogor, ID",
   location_mode: "Remote / Onsite",
-  focus_title: "Web3 & Industrial IoT",
+  focus_title: "Full-Stack Engineering & Industrial IoT",
   social_github: "https://github.com/anharfhdn",
   social_linkedin: "https://www.linkedin.com/in/anhar-fahrudin/",
   social_instagram: "https://www.instagram.com/anharfhdn",
   blog_categories: [
     "Web Development",
-    "Blockchain",
-    "DeFi",
-    "NFT",
-    "Smart Contracts",
+    "Software Engineering",
+    "IoT / Automation",
+    "Data Engineering",
     "Tutorial",
     "News",
     "Opinion",
@@ -53,16 +52,17 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   hero_title_line1: "ENGINEERING",
   hero_title_line2: "REAL-WORLD SYSTEMS",
   hero_bio:
-    "<strong>Full-Stack Software Engineer</strong> with <strong>{{years}}</strong> of experience building production-grade<br><strong>industrial automation, IoT, and data-driven</strong> application systems.<br><br>Currently advancing the <strong>Web3 ecosystem</strong>—engineering decentralized solutions across<br><strong>DeFi, NFTs, and RWA</strong>. Specializing in<strong> asset tokenization</strong> and <strong>Smart Contract architecture</strong> (Solidity, Rust, EVM) to build a more transparent, <strong>decentralized future</strong>.",
+    "<strong>Full-Stack Software Engineer</strong> with <strong>{{years}}</strong> of experience building production-grade<br><strong>industrial automation, IoT, and data-driven</strong> application systems.<br><br>Focused on <strong>reliable architecture</strong> and <strong>scalable backend services</strong>, translating complex industrial requirements into<br><strong>maintainable, high-quality software</strong> that works in the real world.",
   about_title_line1: "BRIDGING SYSTEMS",
   about_title_line2: "WITH CODE",
   about_bio:
-    "Engineering robust software at the intersection of <strong>Industrial Automation</strong> and <strong>Decentralized Protocols</strong>. Focused on creating systems where reliability and data integrity are non-negotiable.<br><br>Leveraging <strong>{{years}}</strong> of full-stack experience to build applications that translate complex industrial requirements into elegant, scalable technical solutions.",
+    "Engineering robust software at the intersection of <strong>Industrial Automation</strong> and <strong>full-stack application development</strong>. Focused on creating systems where reliability and data integrity are non-negotiable.<br><br>Leveraging <strong>{{years}}</strong> of full-stack experience to build applications that translate complex industrial requirements into elegant, scalable technical solutions.",
 };
 
 export async function getSiteSettings(): Promise<SiteSettings> {
   try {
-    const res = await fetch("/api/settings", {
+    const base = process.env.NEXT_PUBLIC_BASE_URL || "";
+    const res = await fetch(`${base}/api/settings`, {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     });

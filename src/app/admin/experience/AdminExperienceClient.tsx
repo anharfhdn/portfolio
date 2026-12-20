@@ -2,7 +2,6 @@
 
 import React from "react";
 import { useState, useEffect, useMemo } from "react";
-import { useAccount } from "wagmi";
 import Link from "next/link";
 import {
   Home,
@@ -74,12 +73,7 @@ const emptyForm = {
   description: "",
 };
 
-export default function AdminExperienceClient({
-  adminAddresses,
-}: {
-  adminAddresses: string[];
-}) {
-  const { address, isConnected } = useAccount();
+export default function AdminExperienceClient() {
   const [items, setItems] = useState<ExperienceItem[]>([]);
   const [isEditing, setIsEditing] = useState(false);
   const [editingItem, setEditingItem] = useState<ExperienceItem | null>(null);
@@ -114,25 +108,16 @@ export default function AdminExperienceClient({
       .regex(/^[a-z0-9-]+$/, "Slug must be lowercase letters, numbers, hyphens"),
   });
 
-  const isAdmin =
-    isConnected && address
-      ? adminAddresses.some(
-          (a) => a.toLowerCase() === address.toLowerCase(),
-        )
-      : false;
-
   useEffect(() => {
-    if (isAdmin) {
-      (async () => {
-        try {
-          setItems((await getAllExperienceAdmin()) as any[]);
-        } catch (e) {
-          setItems([]);
-          console.warn("Failed to load experience from Supabase", e);
-        }
-      })();
-    }
-  }, [isAdmin]);
+    (async () => {
+      try {
+        setItems((await getAllExperienceAdmin()) as any[]);
+      } catch (e) {
+        setItems([]);
+        console.warn("Failed to load experience from Supabase", e);
+      }
+    })();
+  }, []);
 
   const loadItems = async () => {
     setItems((await getAllExperienceAdmin()) as any[]);
@@ -271,56 +256,6 @@ export default function AdminExperienceClient({
       setItemToDelete(null);
     }
   };
-
-  if (!isConnected || !address) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <Navbar />
-        <main className="flex-grow flex items-center justify-center pt-32 pb-24">
-          <Card className="w-full max-w-md p-8">
-            <div className="text-center space-y-6">
-              <h1 className="text-2xl font-bold">Experience Management</h1>
-              <p className="text-muted-foreground">
-                Please connect your wallet to access experience management.
-              </p>
-              <Link href="/admin">
-                <Button variant="outline" className="w-full">
-                  <Home size={18} className="mr-2" />
-                  Back to Admin
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return (
-      <div className="min-h-screen bg-background flex flex-col">
-        <Navbar />
-        <main className="flex-grow flex items-center justify-center pt-32 pb-24">
-          <Card className="w-full max-w-md p-8">
-            <div className="text-center space-y-6">
-              <h1 className="text-2xl font-bold">Access Denied</h1>
-              <p className="text-muted-foreground">
-                Your wallet address is not authorized.
-              </p>
-              <Link href="/admin">
-                <Button variant="outline" className="w-full">
-                  <Home size={18} className="mr-2" />
-                  Back to Admin
-                </Button>
-              </Link>
-            </div>
-          </Card>
-        </main>
-        <Footer />
-      </div>
-    );
-  }
 
   if (isCreating || isEditing) {
     return (
@@ -474,16 +409,16 @@ export default function AdminExperienceClient({
               Experience Management
             </h1>
             <div className="flex gap-2">
-              <Button onClick={handleCreate} size="sm">
-                <Plus size={18} className="mr-2" />
-                New Experience
-              </Button>
               <Link href="/admin">
                 <Button variant="outline" size="sm">
                   <Home size={18} className="mr-2" />
                   Admin Home
                 </Button>
               </Link>
+              <Button onClick={handleCreate} size="sm">
+                <Plus size={18} className="mr-2" />
+                New Experience
+              </Button>
             </div>
           </div>
           <p className="text-muted-foreground mb-12">

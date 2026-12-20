@@ -39,15 +39,9 @@ export async function getAllExperience(): Promise<SupabaseExperience[]> {
 
 export async function getAllExperienceAdmin(): Promise<SupabaseExperience[]> {
   try {
-    const res = await fetch(`/api/experience?admin=true`, {
+    const res = await fetch("/api/experience", {
       method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Referer:
-          typeof window !== "undefined"
-            ? window.location.origin + "/admin"
-            : "",
-      },
+      headers: { "Content-Type": "application/json" },
     });
 
     if (!res.ok) {

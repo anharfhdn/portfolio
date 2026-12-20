@@ -3,7 +3,6 @@
 import { motion } from "framer-motion";
 import { ArrowRight, Mail } from "lucide-react";
 import Link from "next/link";
-import ResumeButton from "@/components/ui/ResumeButton";
 import { workExperienceDuration } from "@/lib/utils";
 import { getSiteSettings, DEFAULT_SETTINGS } from "@/lib/settings";
 import { useEffect, useState } from "react";
@@ -55,8 +54,6 @@ export default function Hero() {
                 size={16}
               />
             </Link>
-
-            <ResumeButton />
 
             <Link
               href="/#contact"

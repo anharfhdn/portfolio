@@ -46,15 +46,9 @@ export async function getAllSkills(): Promise<SupabaseSkill[]> {
 
 export async function getAllSkillsAdmin(): Promise<SupabaseSkill[]> {
   try {
-    const res = await fetch(`/api/skills?admin=true`, {
+    const res = await fetch("/api/skills", {
       method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Referer:
-          typeof window !== "undefined"
-            ? window.location.origin + "/admin"
-            : "",
-      },
+      headers: { "Content-Type": "application/json" },
     });
 
     if (!res.ok) {
