@@ -52,7 +52,7 @@ export async function getAllProjects(): Promise<SupabaseProject[]> {
 
 export async function getAllProjectsAdmin(): Promise<SupabaseProject[]> {
   try {
-    const res = await fetch("/api/projects", {
+    const res = await fetch("/api/projects?scope=admin", {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     });

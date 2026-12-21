@@ -39,7 +39,7 @@ export async function getAllExperience(): Promise<SupabaseExperience[]> {
 
 export async function getAllExperienceAdmin(): Promise<SupabaseExperience[]> {
   try {
-    const res = await fetch("/api/experience", {
+    const res = await fetch("/api/experience?scope=admin", {
       method: "GET",
       headers: { "Content-Type": "application/json" },
     });

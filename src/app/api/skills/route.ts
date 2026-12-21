@@ -32,14 +32,16 @@ export async function GET(req: Request) {
   try {
     const url = new URL(req.url);
     const slug = url.searchParams.get("slug");
-    const isAdmin = isAdminRequest(req);
+    const includeAll =
+      url.searchParams.get("scope") === "admin" && isAdminRequest(req);
 
     const supabaseAdmin = await adminClient();
     let query = supabaseAdmin.from("skills").select("*");
 
     if (slug) {
       query = query.eq("slug", slug);
-    } else if (!isAdmin) {
+    }
+    if (!includeAll) {
       query = query.eq("status", "published");
     }
 
