@@ -6,7 +6,6 @@ import {
   ArrowLeft,
   ChevronDown,
   ChevronUp,
-  ExternalLink,
   RefreshCw,
   Search,
   X,
@@ -154,16 +153,6 @@ export default function AdminLogsClient() {
                 Errors and events recorded by the application
               </p>
             </div>
-
-            <a
-              href="https://vercel.com/account/logs"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm font-medium text-emerald-600 hover:text-emerald-500 transition-colors"
-            >
-              Vercel runtime logs
-              <ExternalLink size={14} />
-            </a>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-3 mb-6">
@@ -271,8 +260,8 @@ export default function AdminLogsClient() {
 
           <p className="text-xs text-muted-foreground mt-4">
             These are events the app records deliberately (API errors, logins,
-            tracking failures). Full serverless console output is only available
-            in Vercel&apos;s logs.
+            tracking failures). Full serverless console output is only
+            available in the Vercel dashboard (Project → Logs).
           </p>
         </div>
       </main>

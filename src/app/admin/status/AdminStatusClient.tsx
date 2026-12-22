@@ -7,7 +7,6 @@ import {
   CheckCircle2,
   AlertTriangle,
   XCircle,
-  ExternalLink,
   RefreshCw,
   Server,
 } from "lucide-react";
@@ -239,19 +238,10 @@ export default function AdminStatusClient() {
                   </div>
 
                   <div className="mt-6 pt-5 border-t border-border">
-                    <p className="text-xs text-muted-foreground mb-3">
-                      Runtime console output lives in Vercel&apos;s own logs —
-                      the app cannot read it back.
+                    <p className="text-xs text-muted-foreground">
+                      Runtime console output lives in the Vercel dashboard
+                      (Project → Logs) — the app cannot read it back.
                     </p>
-                    <a
-                      href="https://vercel.com/account/logs"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm font-medium text-emerald-600 hover:text-emerald-500 transition-colors"
-                    >
-                      Open Vercel live logs
-                      <ExternalLink size={14} />
-                    </a>
                   </div>
                 </Card>
               </div>
