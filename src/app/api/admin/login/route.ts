@@ -1,13 +1,25 @@
 import { NextResponse } from "next/server";
 import { ADMIN_COOKIE, createAdminToken, isAdminPassword } from "@/lib/admin";
+import { logEvent, logEventThrottled } from "@/lib/logger";
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const password = typeof body?.password === "string" ? body.password : "";
+  const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
 
   if (!isAdminPassword(password)) {
+    logEventThrottled(
+      `login-fail:${ip}`,
+      10_000,
+      "warn",
+      "admin/login",
+      "Failed admin login attempt",
+      { ip },
+    );
     return NextResponse.json({ error: "Invalid password" }, { status: 401 });
   }
+
+  logEvent("info", "admin/login", "Admin login succeeded", { ip });
 
   const token = createAdminToken();
   if (!token) {

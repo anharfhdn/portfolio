@@ -11,12 +11,17 @@ import { getAllBlogPostsLengthAdmin } from "@/lib/blog";
 import { getProjectsCountAdmin } from "@/lib/projects";
 import { getSkillsCountAdmin } from "@/lib/skills";
 import { getExperienceCountAdmin } from "@/lib/experience";
+import {
+  fetchDashboardStats,
+  type DashboardStats,
+} from "@/lib/adminAnalytics";
 
 export default function AdminClient() {
   const [postsLength, setPostsLength] = useState(0);
   const [projectsLength, setProjectsLength] = useState(0);
   const [skillsLength, setSkillsLength] = useState(0);
   const [experienceLength, setExperienceLength] = useState(0);
+  const [stats, setStats] = useState<DashboardStats | null>(null);
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
@@ -51,6 +56,11 @@ export default function AdminClient() {
         setExperienceLength(count);
       } catch (e) {
         console.error("Failed to load experience stats", e);
+      }
+      try {
+        setStats(await fetchDashboardStats());
+      } catch (e) {
+        console.error("Failed to load dashboard stats", e);
       }
     };
     fetchStats();
@@ -126,19 +136,21 @@ export default function AdminClient() {
               </Card>
             </Link>
 
-            <Link href="/admin">
+            <Link href="/admin/analytics">
               <Card className="p-6 hover:border-emerald-500/50 transition-colors cursor-pointer h-full">
                 <div className="flex justify-between items-start mb-4">
                   <div>
                     <h3 className="text-lg font-bold mb-2">Analytics</h3>
                     <p className="text-sm text-muted-foreground">
-                      View site analytics and stats
+                      Views, visitors and clicks
                     </p>
                   </div>
-                  <h3 className="text-4xl font-bold text-gray-300">0</h3>
+                  <h3 className="text-4xl font-bold text-emerald-600">
+                    {stats?.viewsToday ?? "–"}
+                  </h3>
                 </div>
-                <Button variant="outline" className="w-full" disabled>
-                  Coming Soon
+                <Button variant="outline" className="w-full">
+                  View Analytics
                 </Button>
               </Card>
             </Link>
@@ -197,7 +209,7 @@ export default function AdminClient() {
               </Card>
             </Link>
 
-            <Link href="/admin">
+            <Link href="/admin/status">
               <Card className="p-6 hover:border-emerald-500/50 transition-colors cursor-pointer h-full">
                 <div className="flex justify-between items-start mb-4">
                   <div>
@@ -206,15 +218,33 @@ export default function AdminClient() {
                       Monitor system health and status
                     </p>
                   </div>
-                  <h3 className="text-4xl font-bold text-gray-300">0</h3>
+                  <h3
+                    className={`text-4xl font-bold ${
+                      !stats
+                        ? "text-gray-300"
+                        : stats.health === "ok"
+                          ? "text-emerald-600"
+                          : stats.health === "warn"
+                            ? "text-amber-500"
+                            : "text-red-500"
+                    }`}
+                  >
+                    {!stats
+                      ? "–"
+                      : stats.health === "ok"
+                        ? "OK"
+                        : stats.health === "warn"
+                          ? "WARN"
+                          : "DOWN"}
+                  </h3>
                 </div>
-                <Button variant="outline" className="w-full" disabled>
-                  Coming Soon
+                <Button variant="outline" className="w-full">
+                  View Status
                 </Button>
               </Card>
             </Link>
 
-            <Link href="/admin">
+            <Link href="/admin/logs">
               <Card className="p-6 hover:border-emerald-500/50 transition-colors cursor-pointer h-full">
                 <div className="flex justify-between items-start mb-4">
                   <div>
@@ -223,10 +253,20 @@ export default function AdminClient() {
                       View system and error logs
                     </p>
                   </div>
-                  <h3 className="text-4xl font-bold text-gray-300">0</h3>
+                  <h3
+                    className={`text-4xl font-bold ${
+                      !stats
+                        ? "text-gray-300"
+                        : stats.errorsToday > 0
+                          ? "text-red-500"
+                          : "text-emerald-600"
+                    }`}
+                  >
+                    {stats ? stats.errorsToday : "–"}
+                  </h3>
                 </div>
-                <Button variant="outline" className="w-full" disabled>
-                  Coming Soon
+                <Button variant="outline" className="w-full">
+                  View Logs
                 </Button>
               </Card>
             </Link>

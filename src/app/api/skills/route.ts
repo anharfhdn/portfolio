@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { logError } from "@/lib/logger";
 import { isAdminRequest } from "@/lib/admin";
 
 async function adminClient() {
@@ -52,6 +53,7 @@ export async function GET(req: Request) {
     if (error) return jsonError(error.message, 500);
     return jsonResponse(data ?? [], 200);
   } catch (err: any) {
+    logError("api/skills", err);
     return jsonError(err.message || "Unknown error", 500);
   }
 }
@@ -110,6 +112,7 @@ export async function POST(req: Request) {
 
     return jsonResponse(data ?? [], 200);
   } catch (err) {
+    logError("api/skills", err);
     return jsonError((err as any).message || "Unknown error", 500);
   }
 }
@@ -178,6 +181,7 @@ export async function PUT(req: Request) {
     if (error) return jsonError(error.message, 500);
     return jsonResponse(data ?? null, 200);
   } catch (err) {
+    logError("api/skills", err);
     return jsonError((err as any).message || "Unknown error", 500);
   }
 }
@@ -215,6 +219,7 @@ export async function DELETE(req: Request) {
       return jsonResponse(data ?? null, 200);
     }
   } catch (err) {
+    logError("api/skills", err);
     return jsonError((err as any).message || "Unknown error", 500);
   }
 }

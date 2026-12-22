@@ -1,4 +1,5 @@
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
+import { logError } from "@/lib/logger";
 import { isAdminRequest } from "@/lib/admin";
 
 async function adminClient() {
@@ -40,6 +41,7 @@ export async function GET() {
     }
     return jsonResponse(settings, 200);
   } catch (err: any) {
+    logError("api/settings", err);
     return jsonError(err.message || "Unknown error", 500);
   }
 }
@@ -73,6 +75,7 @@ export async function PUT(req: Request) {
 
     return jsonResponse(data ?? [], 200);
   } catch (err) {
+    logError("api/settings", err);
     return jsonError((err as any).message || "Unknown error", 500);
   }
 }
