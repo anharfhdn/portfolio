@@ -5,6 +5,7 @@ import { ArrowRight, Mail } from "lucide-react";
 import Link from "next/link";
 import { workExperienceDuration } from "@/lib/utils";
 import { getSiteSettings, DEFAULT_SETTINGS } from "@/lib/settings";
+import { trackEvent } from "@/lib/analytics";
 import { useEffect, useState } from "react";
 
 export default function Hero() {
@@ -46,6 +47,7 @@ export default function Hero() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
             <Link
               href="/#projects"
+              onClick={() => trackEvent("cta_click", { label: "view_projects" })}
               className="group inline-flex items-center gap-2 rounded-full bg-muted/50 px-7 py-3.5 text-sm font-medium hover:bg-muted transition-colors"
             >
               View Projects
@@ -57,6 +59,7 @@ export default function Hero() {
 
             <Link
               href="/#contact"
+              onClick={() => trackEvent("cta_click", { label: "contact_me" })}
               className="group inline-flex items-center gap-2 rounded-full bg-muted/50 px-7 py-3.5 text-sm font-medium hover:bg-muted transition-colors"
             >
               <Mail size={16} />

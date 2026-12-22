@@ -11,6 +11,7 @@ import {
   Instagram,
 } from "lucide-react";
 import { getSiteSettings, DEFAULT_SETTINGS } from "@/lib/settings";
+import { trackLinkClick } from "@/lib/analytics";
 
 export default function Contact() {
   const [settings, setSettings] = useState(DEFAULT_SETTINGS);
@@ -119,6 +120,7 @@ export default function Contact() {
                     href={row.href}
                     target={row.external ? "_blank" : undefined}
                     rel={row.external ? "noopener noreferrer" : undefined}
+                    onClick={() => trackLinkClick(row.label, row.href)}
                     className={classes}
                   >
                     {inner}

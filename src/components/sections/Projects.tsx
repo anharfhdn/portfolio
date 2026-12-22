@@ -6,6 +6,7 @@ import { Github, Lock, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import { toast } from "sonner";
 import { getAllProjects } from "@/lib/projects";
+import { trackEvent } from "@/lib/analytics";
 import { TechIcon } from "@/components/tech-icons";
 
 interface Project {
@@ -47,6 +48,11 @@ export default function Projects() {
   }, []);
 
   const handleProjectClick = (project: Project) => {
+    trackEvent("project_click", {
+      title: project.title,
+      slug: project.slug,
+      confidential: project.github === "#",
+    });
     if (project.github === "#") {
       toast.info("Confidential Project", {
         description: "Source code is protected by an NDA with the client.",
@@ -156,6 +162,12 @@ export default function Projects() {
                       href={project.github}
                       target="_blank"
                       rel="noopener noreferrer"
+                      onClick={() =>
+                        trackEvent("project_source_click", {
+                          title: project.title,
+                          slug: project.slug,
+                        })
+                      }
                       className="flex items-center gap-2 text-xs font-medium hover:text-muted-foreground transition-colors uppercase tracking-widest"
                     >
                       <Github size={14} /> Source Code

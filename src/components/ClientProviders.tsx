@@ -5,6 +5,7 @@ import ErrorReporter from "@/components/ErrorReporter";
 import { Toaster } from "@/components/ui/sonner";
 import Aurora from "@/components/bits/Aurora";
 import ClickSpark from "@/components/bits/ClickSpark";
+import AnalyticsProvider from "@/components/AnalyticsProvider";
 
 export default function ClientProviders({
   children,
@@ -16,7 +17,7 @@ export default function ClientProviders({
       <div className="fixed inset-0 -z-10" aria-hidden="true">
         <Aurora />
       </div>
-      {children}
+      <AnalyticsProvider>{children}</AnalyticsProvider>
       <ClickSpark />
       <ErrorReporter />
       <Toaster />

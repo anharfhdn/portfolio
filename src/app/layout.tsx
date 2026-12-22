@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Host_Grotesk } from "next/font/google";
+import { Analytics } from "@vercel/analytics/react";
 import ClientProviders from "@/components/ClientProviders";
 import { getSiteSettings } from "@/lib/settings";
 import "./globals.css";
@@ -29,6 +30,7 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className={`${hostGrotesk.variable} font-sans antialiased`}>
         <ClientProviders>{children}</ClientProviders>
+        <Analytics />
       </body>
     </html>
   );

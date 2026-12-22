@@ -3,11 +3,13 @@
 import { useState } from "react";
 import { Share2, Check } from "lucide-react";
 import { toast } from "sonner";
+import { trackEvent } from "@/lib/analytics";
 
 export default function ShareButton({ label }: { label?: string }) {
   const [copied, setCopied] = useState(false);
 
   const handleShare = async () => {
+    trackEvent("blog_share");
     try {
       const url = typeof window !== "undefined" ? window.location.href : "";
       await navigator.clipboard.writeText(url);

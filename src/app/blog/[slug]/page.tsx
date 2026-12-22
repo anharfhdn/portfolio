@@ -11,6 +11,7 @@ import ShareButton from "@/components/ShareButton";
 import Link from "next/link";
 import { marked } from "marked";
 import hljs from "highlight.js";
+import { trackEvent } from "@/lib/analytics";
 import katex from "katex";
 import "katex/dist/katex.min.css";
 
@@ -68,6 +69,7 @@ export default function BlogPostPage({
           `;
 
           button.onclick = async () => {
+            trackEvent("code_copy", { slug: post.slug });
             await navigator.clipboard.writeText(code.innerText);
             button.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
             button.classList.add("copied");

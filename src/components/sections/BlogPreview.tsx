@@ -5,6 +5,7 @@ import { Calendar, Clock, ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import { getAllBlogPosts } from "@/lib/blog";
+import { trackEvent } from "@/lib/analytics";
 import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 
@@ -88,6 +89,12 @@ export default function BlogPreview() {
               >
                 <Link
                   href={`/blog/${post.slug}`}
+                  onClick={() =>
+                    trackEvent("blog_card_click", {
+                      slug: post.slug,
+                      title: post.title,
+                    })
+                  }
                   className="group rounded-3xl bg-muted/50 overflow-hidden transition-all duration-300 flex flex-col h-full"
                 >
                   <div className="relative h-56 w-full overflow-hidden bg-muted">

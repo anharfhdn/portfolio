@@ -4,6 +4,7 @@ import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { getAllBlogPosts } from "@/lib/blog";
+import { trackEvent } from "@/lib/analytics";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { Input } from "@/components/ui/input";
@@ -136,6 +137,13 @@ export default function BlogPage() {
                   <Link
                     key={post.slug}
                     href={`/blog/${post.slug}`}
+                    onClick={() =>
+                      trackEvent("blog_card_click", {
+                        slug: post.slug,
+                        title: post.title,
+                        source: "listing",
+                      })
+                    }
                     className="group rounded-3xl bg-card bg-muted/50 overflow-hidden transition-all duration-300 flex flex-col h-full hover:shadow-lg"
                   >
                     <div className="relative h-56 w-full">
